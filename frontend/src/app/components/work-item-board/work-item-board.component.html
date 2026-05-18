@@ -1,0 +1,58 @@
+<div class="board">
+  <section class="column">
+    <header class="col-header story">
+      <mat-icon>assignment</mat-icon>
+      <h3>Stories</h3>
+      <span class="count">{{ breakdown.stories.length }}</span>
+    </header>
+    @if (breakdown.stories.length === 0) {
+      <div class="empty">No stories generated.</div>
+    } @else {
+      @for (s of breakdown.stories; track s.id) {
+        <app-work-item-card
+          kind="story"
+          [item]="s"
+          (itemChange)="onChange('story', $event)">
+        </app-work-item-card>
+      }
+    }
+  </section>
+
+  <section class="column">
+    <header class="col-header task">
+      <mat-icon>check_circle_outline</mat-icon>
+      <h3>Tasks</h3>
+      <span class="count">{{ breakdown.tasks.length }}</span>
+    </header>
+    @if (breakdown.tasks.length === 0) {
+      <div class="empty">No tasks generated.</div>
+    } @else {
+      @for (t of breakdown.tasks; track t.id) {
+        <app-work-item-card
+          kind="task"
+          [item]="t"
+          (itemChange)="onChange('task', $event)">
+        </app-work-item-card>
+      }
+    }
+  </section>
+
+  <section class="column">
+    <header class="col-header bug">
+      <mat-icon>bug_report</mat-icon>
+      <h3>Likely Bugs</h3>
+      <span class="count">{{ breakdown.bugs.length }}</span>
+    </header>
+    @if (breakdown.bugs.length === 0) {
+      <div class="empty">No bug risks identified.</div>
+    } @else {
+      @for (b of breakdown.bugs; track b.id) {
+        <app-work-item-card
+          kind="bug"
+          [item]="b"
+          (itemChange)="onChange('bug', $event)">
+        </app-work-item-card>
+      }
+    }
+  </section>
+</div>

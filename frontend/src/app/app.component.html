@@ -1,0 +1,47 @@
+<mat-toolbar color="primary" class="topbar">
+  <mat-icon class="logo">layers</mat-icon>
+  <span class="title">JIRA-ai</span>
+  <span class="subtitle">requirements → backlog</span>
+  <span class="spacer"></span>
+  @if (breakdown) {
+    <button mat-button [matMenuTriggerFor]="exportMenu">
+      <mat-icon>file_download</mat-icon>
+      Export
+    </button>
+    <mat-menu #exportMenu="matMenu">
+      <button mat-menu-item (click)="exportJson()">
+        <mat-icon>data_object</mat-icon>
+        JSON
+      </button>
+      <button mat-menu-item (click)="exportMarkdown()">
+        <mat-icon>description</mat-icon>
+        Markdown
+      </button>
+    </mat-menu>
+    <button mat-button (click)="reset()">
+      <mat-icon>refresh</mat-icon>
+      New
+    </button>
+  }
+</mat-toolbar>
+
+<main class="page">
+  @if (!breakdown) {
+    <app-requirements-form
+      [loading]="loading"
+      [errorMessage]="errorMessage"
+      (submitForm)="onSubmit($event)">
+    </app-requirements-form>
+  } @else {
+    <section class="result-header">
+      <div>
+        <h2>{{ breakdown.project_name }}</h2>
+        <p class="summary">{{ breakdown.summary }}</p>
+      </div>
+    </section>
+    <app-work-item-board
+      [breakdown]="breakdown"
+      (itemChange)="onItemChange($event)">
+    </app-work-item-board>
+  }
+</main>

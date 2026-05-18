@@ -1,0 +1,178 @@
+<mat-card class="item-card" appearance="outlined">
+  <mat-card-header>
+    <div class="header-row">
+      <div class="id-pill" [ngClass]="'kind-' + kind">{{ item.id }}</div>
+      <span class="spacer"></span>
+      @if (!isEditing) {
+        <button
+          mat-icon-button
+          class="edit-btn"
+          matTooltip="Edit"
+          (click)="startEdit()">
+          <mat-icon>edit</mat-icon>
+        </button>
+      } @else {
+        <button mat-icon-button color="primary" matTooltip="Save" (click)="saveEdit()">
+          <mat-icon>check</mat-icon>
+        </button>
+        <button mat-icon-button matTooltip="Cancel" (click)="cancelEdit()">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </div>
+
+    @if (!isEditing) {
+      <mat-card-title class="title">{{ item.title }}</mat-card-title>
+    } @else {
+      <mat-form-field appearance="outline" class="full-width slim">
+        <mat-label>Title</mat-label>
+        <input matInput [(ngModel)]="draft.title" />
+      </mat-form-field>
+    }
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (!isEditing) {
+      <p class="description">{{ item.description }}</p>
+    } @else {
+      <mat-form-field appearance="outline" class="full-width slim">
+        <mat-label>Description</mat-label>
+        <textarea matInput rows="3" [(ngModel)]="draft.description"></textarea>
+      </mat-form-field>
+    }
+
+    <!-- ===== STORY view ===== -->
+    @if (story && !isEditing) {
+      <div class="meta">
+        <mat-chip-set>
+          <mat-chip>
+            <mat-icon matChipAvatar>casino</mat-icon>
+            {{ story.story_points }} pts
+          </mat-chip>
+        </mat-chip-set>
+      </div>
+      @if (story.acceptance_criteria.length) {
+        <div class="ac">
+          <div class="ac-title">Acceptance criteria</div>
+          <ul>
+            @for (ac of story.acceptance_criteria; track ac) {
+              <li>{{ ac }}</li>
+            }
+          </ul>
+        </div>
+      }
+    }
+    @if (kind === 'story' && isEditing) {
+      <div class="inline-row">
+        <mat-form-field appearance="outline" class="slim narrow">
+          <mat-label>Story points</mat-label>
+          <mat-select [(ngModel)]="draft.story_points">
+            @for (sp of storyPointsOptions; track sp) {
+              <mat-option [value]="sp">{{ sp }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <mat-form-field appearance="outline" class="full-width slim">
+        <mat-label>Acceptance criteria (one per line)</mat-label>
+        <textarea matInput rows="4" [(ngModel)]="draft._acText"></textarea>
+      </mat-form-field>
+    }
+
+    <!-- ===== TASK view ===== -->
+    @if (task && !isEditing) {
+      <div class="meta">
+        <mat-chip-set>
+          <mat-chip [ngClass]="assigneeClass">
+            <mat-icon matChipAvatar>person</mat-icon>
+            {{ task.assignee_type }}
+          </mat-chip>
+          <mat-chip>
+            <mat-icon matChipAvatar>schedule</mat-icon>
+            {{ task.estimate_hours }}h
+          </mat-chip>
+          @if (task.parent_story_id) {
+            <mat-chip>
+              <mat-icon matChipAvatar>link</mat-icon>
+              {{ task.parent_story_id }}
+            </mat-chip>
+          }
+        </mat-chip-set>
+      </div>
+    }
+    @if (kind === 'task' && isEditing) {
+      <div class="inline-row">
+        <mat-form-field appearance="outline" class="slim">
+          <mat-label>Assignee</mat-label>
+          <mat-select [(ngModel)]="draft.assignee_type">
+            @for (a of assigneeOptions; track a) {
+              <mat-option [value]="a">{{ a }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="slim narrow">
+          <mat-label>Hours</mat-label>
+          <input matInput type="number" min="0.25" step="0.25"
+                 [(ngModel)]="draft.estimate_hours" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="slim narrow">
+          <mat-label>Parent story</mat-label>
+          <input matInput placeholder="STORY-1" [(ngModel)]="draft.parent_story_id" />
+        </mat-form-field>
+      </div>
+    }
+
+    <!-- ===== BUG view ===== -->
+    @if (bug && !isEditing) {
+      <div class="meta">
+        <mat-chip-set>
+          <mat-chip [ngClass]="severityClass">
+            <mat-icon matChipAvatar>priority_high</mat-icon>
+            {{ bug.severity }}
+          </mat-chip>
+        </mat-chip-set>
+      </div>
+      @if (bug.steps_to_reproduce.length) {
+        <div class="ac">
+          <div class="ac-title">Steps to reproduce</div>
+          <ol>
+            @for (s of bug.steps_to_reproduce; track s) {
+              <li>{{ s }}</li>
+            }
+          </ol>
+        </div>
+      }
+      @if (bug.expected_behavior || bug.actual_behavior) {
+        <div class="ac">
+          <div class="ac-title">Expected vs actual</div>
+          <p><strong>Expected:</strong> {{ bug.expected_behavior }}</p>
+          <p><strong>Actual:</strong> {{ bug.actual_behavior }}</p>
+        </div>
+      }
+    }
+    @if (kind === 'bug' && isEditing) {
+      <div class="inline-row">
+        <mat-form-field appearance="outline" class="slim">
+          <mat-label>Severity</mat-label>
+          <mat-select [(ngModel)]="draft.severity">
+            @for (s of severityOptions; track s) {
+              <mat-option [value]="s">{{ s }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <mat-form-field appearance="outline" class="full-width slim">
+        <mat-label>Steps to reproduce (one per line)</mat-label>
+        <textarea matInput rows="3" [(ngModel)]="draft._stepsText"></textarea>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="full-width slim">
+        <mat-label>Expected behavior</mat-label>
+        <textarea matInput rows="2" [(ngModel)]="draft.expected_behavior"></textarea>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="full-width slim">
+        <mat-label>Actual behavior</mat-label>
+        <textarea matInput rows="2" [(ngModel)]="draft.actual_behavior"></textarea>
+      </mat-form-field>
+    }
+  </mat-card-content>
+</mat-card>

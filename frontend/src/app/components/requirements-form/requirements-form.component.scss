@@ -1,0 +1,29 @@
+.form-card {
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+.full-width {
+  width: 100%;
+  display: block;
+}
+
+.error-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  margin: 8px 0 12px;
+  background: #fdecea;
+  color: #b71c1c;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+mat-card-actions {
+  gap: 8px;
+}
+
+mat-progress-bar {
+  margin-top: 6px;
+}
